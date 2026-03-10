@@ -1,0 +1,84 @@
+# Kalipine - Mobile Kali package list (Sxmo variant)
+# This file controls what gets installed in the chroot (and thus in the live image).
+
+# -----------------------------------------------------------------------
+# Kali base
+# -----------------------------------------------------------------------
+kali-linux-core
+
+# -----------------------------------------------------------------------
+# NetHunter mobile pentesting
+# -----------------------------------------------------------------------
+kali-nethunter-core
+kali-tools-wireless
+kali-tools-exploitation
+kali-tools-information-gathering
+kali-tools-sniffing-spoofing
+
+# -----------------------------------------------------------------------
+# Sxmo - Simple X Mobile UI (Wayland/Sway backend)
+# sxmo-utils is pulled from Debian sid via hook 0010-sxmo-repo.hook.chroot
+# -----------------------------------------------------------------------
+sxmo-utils
+sway
+foot
+mako
+bemenu
+bemenu-wayland
+grim
+slurp
+wl-clipboard
+wtype
+xdg-user-dirs
+xdg-utils
+
+# -----------------------------------------------------------------------
+# Mobile hardware & connectivity
+# -----------------------------------------------------------------------
+network-manager
+network-manager-gnome
+bluez
+bluez-tools
+pulseaudio
+pulseaudio-module-bluetooth
+alsa-utils
+iio-sensor-proxy
+modemmanager
+ofono
+upower
+brightnessctl
+
+# -----------------------------------------------------------------------
+# Fonts & display essentials
+# -----------------------------------------------------------------------
+fonts-noto
+fonts-noto-cjk
+fonts-noto-color-emoji
+fontconfig
+
+# -----------------------------------------------------------------------
+# Core CLI tools
+# -----------------------------------------------------------------------
+vim
+tmux
+curl
+wget
+git
+openssh-client
+openssh-server
+sudo
+bash-completion
+man-db
+less
+file
+lsof
+htop
+rsync
+unzip
+zip
+
+# -----------------------------------------------------------------------
+# Python runtime (needed by many Kali tools)
+# -----------------------------------------------------------------------
+python3
+python3-pip

@@ -1,0 +1,23 @@
+# APT pinning for Kalipine mobile ISO
+# Ensures Kali packages are preferred over Debian sid (used for sxmo-utils)
+# This file is overlaid by live-build via includes.chroot before package installation.
+
+# Kali rolling is the primary source
+Package: *
+Pin: release o=Kali
+Pin-Priority: 900
+
+# Debian stable — fallback for packages not in Kali
+Package: *
+Pin: release o=Debian,a=stable
+Pin-Priority: 600
+
+# Debian testing
+Package: *
+Pin: release o=Debian,a=testing
+Pin-Priority: 550
+
+# Debian unstable (sid) — only used for sxmo-utils and direct dependencies
+Package: *
+Pin: release o=Debian,a=unstable
+Pin-Priority: 100

@@ -1,0 +1,44 @@
+#!/bin/bash
+# Hook: 0010-sxmo-repo.hook.chroot
+# Adds Debian sid repository so sxmo-utils can be installed,
+# and pins Kali packages at higher priority to avoid unintended downgrades.
+set -euo pipefail
+
+echo "[hook] Adding Debian sid repository for sxmo-utils..."
+
+# Add Debian sid source
+cat > /etc/apt/sources.list.d/debian-sid.list <<'EOF'
+deb http://deb.debian.org/debian/ sid main contrib non-free non-free-firmware
+EOF
+
+# Import Debian archive keyring if not already present
+if ! apt-key list 2>/dev/null | grep -q "Debian Archive"; then
+    apt-get install -y --no-install-recommends debian-archive-keyring 2>/dev/null || true
+fi
+
+# APT pinning: prefer Kali packages over Debian sid
+cat > /etc/apt/preferences.d/10-kali-priority <<'EOF'
+# Kali packages take priority over Debian
+Package: *
+Pin: release o=Kali
+Pin-Priority: 900
+
+# Debian stable/testing packages
+Package: *
+Pin: release o=Debian,a=stable
+Pin-Priority: 600
+
+Package: *
+Pin: release o=Debian,a=testing
+Pin-Priority: 550
+
+# Debian sid (unstable) is only used as fallback for packages not in Kali
+Package: *
+Pin: release o=Debian,a=unstable
+Pin-Priority: 100
+EOF
+
+echo "[hook] Updating apt cache with Debian sid source..."
+apt-get update -q
+
+echo "[hook] Debian sid repository configured with APT pinning."

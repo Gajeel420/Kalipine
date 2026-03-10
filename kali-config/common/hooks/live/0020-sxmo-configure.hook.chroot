@@ -1,0 +1,76 @@
+#!/bin/bash
+# Hook: 0020-sxmo-configure.hook.chroot
+# Configures Sxmo as the default UI for the kali user on mobile hardware.
+set -euo pipefail
+
+KALI_USER="kali"
+KALI_HOME="/home/${KALI_USER}"
+
+echo "[hook] Configuring Sxmo for user ${KALI_USER}..."
+
+# -----------------------------------------------------------------------
+# 1. Add kali user to hardware access groups
+# -----------------------------------------------------------------------
+for grp in video input audio render bluetooth dialout plugdev; do
+    if getent group "$grp" &>/dev/null; then
+        usermod -aG "$grp" "$KALI_USER" 2>/dev/null || true
+    fi
+done
+
+# -----------------------------------------------------------------------
+# 2. Enable required system services
+# -----------------------------------------------------------------------
+if command -v systemctl &>/dev/null; then
+    systemctl enable NetworkManager.service 2>/dev/null || true
+    systemctl enable bluetooth.service      2>/dev/null || true
+    systemctl enable ModemManager.service   2>/dev/null || true
+fi
+
+# -----------------------------------------------------------------------
+# 3. Configure Sxmo autostart via ~/.profile
+# -----------------------------------------------------------------------
+# Ensure the home directory exists (it will at chroot stage)
+mkdir -p "$KALI_HOME"
+chown "$KALI_USER:$KALI_USER" "$KALI_HOME"
+
+cat > "$KALI_HOME/.profile" <<'PROFILE'
+# ~/.profile - Kalipine / Sxmo autostart
+# Sourced by bash for login shells
+
+# If running on TTY1, start Sxmo (launches sway + Sxmo UI)
+if [ -z "${WAYLAND_DISPLAY}" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec sxmo_init.sh
+fi
+PROFILE
+
+chown "$KALI_USER:$KALI_USER" "$KALI_HOME/.profile"
+
+# -----------------------------------------------------------------------
+# 4. Configure Sxmo default settings (touchscreen-friendly, minimal)
+# -----------------------------------------------------------------------
+mkdir -p "$KALI_HOME/.config/sxmo"
+cat > "$KALI_HOME/.config/sxmo/profile" <<'SXMO_CONF'
+# Sxmo environment configuration
+export SXMO_DEVICE_NAME="generic"
+export SXMO_TERMINAL="foot"
+export SXMO_BROWSER="chromium"
+export SXMO_EDITOR="vim"
+export SXMO_UNLOCK_DEFAULT_PLAYER="mpv"
+
+# Touchscreen / pointer input
+export SXMO_POINTER_DEVICE="touch"
+SXMO_CONF
+
+chown -R "$KALI_USER:$KALI_USER" "$KALI_HOME/.config"
+
+# -----------------------------------------------------------------------
+# 5. Set up automatic login on TTY1 for live image usability
+# -----------------------------------------------------------------------
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<AUTOLOGIN
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin ${KALI_USER} --noclear %I \$TERM
+AUTOLOGIN
+
+echo "[hook] Sxmo configuration complete."
